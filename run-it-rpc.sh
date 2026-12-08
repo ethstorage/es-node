@@ -31,6 +31,8 @@ exec ./build/bin/es-node \
   --l1.rpc http://127.0.0.1:32003 \
   --l1.beacon http://127.0.0.1:33001 \
   --rpc.port 9595 \
+  --p2p.listen.ip 127.0.0.1 \
+  --p2p.advertise.ip 127.0.0.1 \
   --p2p.listen.udp 30395 \
   --p2p.listen.tcp 9295 \
   --p2p.priv.path $data_dir/esnode_p2p_priv.txt \
