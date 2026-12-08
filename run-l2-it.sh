@@ -1,5 +1,7 @@
 #!/bin/bash
 
+: "${IT_BOOTNODE_ENR:?IT_BOOTNODE_ENR must contain the ENR from this test run}"
+
 data_dir="./es-data-it"
 storage_file_0="$data_dir/shard-0.dat"
 storage_file_1="$data_dir/shard-1.dat"
@@ -31,9 +33,11 @@ exec ./build/bin/es-node \
   --randao.url http://65.108.230.142:8545 \
   --state.upload.url http://127.0.0.1:9096 \
   --rpc.port 9596 \
+  --p2p.listen.ip 127.0.0.1 \
+  --p2p.advertise.ip 127.0.0.1 \
   --p2p.listen.udp 30396 \
   --p2p.listen.tcp 9296 \
   --p2p.priv.path $data_dir/esnode_p2p_priv.txt \
   --p2p.peerstore.path $data_dir/esnode_peerstore_db \
   --p2p.discovery.path $data_dir/esnode_discovery_db \
-  --p2p.bootnodes enr:-Lu4QFjZbYGUJSvXn56eQELUYd2lY0gRKIG8FGWzV4wKVhf7StMTvlTLiMwkbsagg09s1AAeonpYN_h8AvZWl7pCOP6GAZcrhU4FimV0aHN0b3JhZ2Xegg0FgNnYlEl6Yz1E_cSmjk3_UdPb2jmfC1qAwoABgmlkgnY0gmlwhEFtP5qJc2VjcDI1NmsxoQJ8KIsZjyfFPHZOR66JORtqr5ax0QU6QmvT6QE0QllVZIN0Y3CCJE-DdWRwgna7
+  --p2p.bootnodes "$IT_BOOTNODE_ENR"

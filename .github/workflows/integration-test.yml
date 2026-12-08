@@ -34,7 +34,7 @@ jobs:
           git checkout main
           git pull
           npm install 
-          git submodule init && git submodule update
+          git submodule update --init --recursive
           ./script/deploy.sh 22 > deploy.log
           source $(ls -t deployments/EthStorageContractM2L2*.txt | head -n 1)
           echo ES_NODE_CONTRACT_ADDRESS=$PROXY >> "$GITHUB_ENV"
@@ -44,10 +44,30 @@ jobs:
       - name: Build and Run Bootnode Node
         run: |
           cd ../es-node
-          git checkout main
-          git pull
           make
-          ./run-l2-it-rpc.sh > es-node-it-bootnode.log&
+          ./run-l2-it-rpc.sh > es-node-it-bootnode.log 2>&1 &
+          bootnode_pid=$!
+          bootnode_enr=""
+          deadline=$((SECONDS + 300))
+          # Use this run's signed ENR, including its contract and shard metadata.
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$bootnode_pid" 2>/dev/null; then
+              echo "Bootnode exited before becoming ready"
+              tail -n 100 es-node-it-bootnode.log
+              exit 1
+            fi
+            bootnode_enr=$(sed -n '/Started discovery service/s/.*enr=\(enr:[A-Za-z0-9_-]*\).*/\1/p' es-node-it-bootnode.log | head -n 1)
+            if [ -n "$bootnode_enr" ]; then
+              echo "IT_BOOTNODE_ENR=$bootnode_enr" >> "$GITHUB_ENV"
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "$bootnode_enr" ]; then
+            echo "Timed out waiting for bootnode ENR"
+            tail -n 100 es-node-it-bootnode.log
+            exit 1
+          fi
 
       - name: Set ENV Parameters
         run: |
